@@ -1,0 +1,24 @@
+import {useEffect,useState} from "react";
+type Candidate={id:string;label:string;source:string};
+type Case={id:string;title:string;category:string;description:string;vulnerability:string;original:string;candidates:Candidate[]};
+type Check={name:string;passed:boolean;detail:string};
+type Result={decision:"ACCEPT"|"REJECT"|"REVIEW";security_passed:boolean;functionality_passed:boolean|null;regression_passed:boolean|null;checks:Check[];explanation:string;latency_ms:number;safety_note:string};
+const API="http://localhost:8000";
+export default function App(){
+ const [cases,setCases]=useState<Case[]>([]),[caseId,setCaseId]=useState(""),[candidateId,setCandidateId]=useState("secure"),[mode,setMode]=useState("autopatchverify"),[result,setResult]=useState<Result|null>(null),[loading,setLoading]=useState(false),[error,setError]=useState("");
+ useEffect(()=>{fetch(`${API}/api/cases`).then(r=>{if(!r.ok)throw Error();return r.json()}).then((d:Case[])=>{setCases(d);if(d.length)setCaseId(d[0].id)}).catch(()=>setError("Cannot connect to backend. Start FastAPI on port 8000."))},[]);
+ const c=cases.find(x=>x.id===caseId),candidate=c?.candidates.find(x=>x.id===candidateId);
+ function selectCase(id:string){setCaseId(id);setCandidateId("secure");setResult(null)}
+ async function run(){setLoading(true);setError("");setResult(null);try{const r=await fetch(`${API}/api/verify`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({case_id:caseId,candidate_id:candidateId,mode})});const d=await r.json();if(!r.ok)throw Error(d.detail||"Verification failed");setResult(d)}catch(e){setError(e instanceof Error?e.message:"Unexpected error")}finally{setLoading(false)}}
+ return <main className="shell">
+ <header><div className="logo">AP</div><div><small>RESEARCH PROTOTYPE · V0.1</small><h1>AutoPatchVerify</h1><p>Can an AI-generated security patch be trusted?</p></div><span className="live">● Local benchmark</span></header>
+ <section className="hero"><small>PATCH ASSURANCE WORKBENCH</small><h2>Verify the fix, not just the suggestion.</h2><p>Evaluate a proposed repair against security patterns and expected behavior. This prototype inspects source text; it does not execute submitted code.</p></section>
+ <div className="columns">
+ <section className="panel"><h3>01 · Select vulnerability</h3><label>Benchmark case</label><select value={caseId} onChange={e=>selectCase(e.target.value)}>{cases.map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select>
+ {c&&<><div className="tag">{c.category} · {c.vulnerability}</div><p>{c.description}</p><label>Original vulnerable code</label><pre>{c.original}</pre></>}</section>
+ <section className="panel"><h3>02 · Choose candidate patch</h3><label>Candidate</label><select value={candidateId} onChange={e=>{setCandidateId(e.target.value);setResult(null)}}>{c?.candidates.map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select><label>Proposed patch</label><pre className="code">{candidate?.source||"Loading..."}</pre><p className="muted">Curated benchmark candidates only. Arbitrary code execution is disabled.</p></section>
+ </div>
+ <section className="panel"><h3>03 · Verification strategy</h3><div className="modes">{[["llm_only_simulation","LLM-only baseline","Label-based simulation, not a live LLM."],["scanner_only","Scanner-only","Security pattern checks only."],["autopatchverify","AutoPatchVerify","Security + behavior + regression checks."]].map(([v,n,d])=><label className={mode===v?"mode active":"mode"} key={v}><input type="radio" name="mode" value={v} checked={mode===v} onChange={()=>{setMode(v);setResult(null)}}/><b>{n}</b><small>{d}</small></label>)}</div><button disabled={!c||loading} onClick={run}>{loading?"Verifying...":"Verify patch →"}</button>{error&&<p className="error">{error}</p>}</section>
+ {result&&<section className="panel"><div className="resultHead"><div><small>VERIFICATION REPORT</small><h2>Assessment result</h2></div><b className={`decision ${result.decision.toLowerCase()}`}>{result.decision}</b></div><p>{result.explanation}</p><div className="metrics">{[["Security",result.security_passed?"PASS":"FAIL"],["Functionality",result.functionality_passed===null?"NOT TESTED":result.functionality_passed?"PASS":"FAIL"],["Regression",result.regression_passed===null?"NOT TESTED":result.regression_passed?"PASS":"FAIL"],["Latency",`${result.latency_ms} ms`]].map(([a,b])=><div key={a}><small>{a}</small><b>{b}</b></div>)}</div><h3>Individual checks</h3>{result.checks.map((x,i)=><div className="check" key={i}><b className={x.passed?"yes":"no"}>{x.passed?"✓":"✕"}</b><div><strong>{x.name}</strong><p>{x.detail}</p></div></div>)}<aside>{result.safety_note}</aside></section>}
+ <footer>AutoPatchVerify · MSc research prototype · Static benchmark checks only</footer></main>
+}

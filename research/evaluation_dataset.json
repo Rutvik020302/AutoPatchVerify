@@ -1,0 +1,47 @@
+[
+  {
+    "case_id": "sql-injection",
+    "candidate_id": "secure",
+    "ground_truth": "secure"
+  },
+  {
+    "case_id": "sql-injection",
+    "candidate_id": "still-vulnerable",
+    "ground_truth": "vulnerable"
+  },
+  {
+    "case_id": "sql-injection",
+    "candidate_id": "breaks-behavior",
+    "ground_truth": "behavior_break"
+  },
+  {
+    "case_id": "command-injection",
+    "candidate_id": "secure",
+    "ground_truth": "secure"
+  },
+  {
+    "case_id": "command-injection",
+    "candidate_id": "still-vulnerable",
+    "ground_truth": "vulnerable"
+  },
+  {
+    "case_id": "command-injection",
+    "candidate_id": "breaks-behavior",
+    "ground_truth": "behavior_break"
+  },
+  {
+    "case_id": "path-traversal",
+    "candidate_id": "secure",
+    "ground_truth": "secure"
+  },
+  {
+    "case_id": "path-traversal",
+    "candidate_id": "still-vulnerable",
+    "ground_truth": "vulnerable"
+  },
+  {
+    "case_id": "path-traversal",
+    "candidate_id": "breaks-behavior",
+    "ground_truth": "behavior_break"
+  }
+]
