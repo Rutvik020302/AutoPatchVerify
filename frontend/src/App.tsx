@@ -3,7 +3,7 @@ type Candidate={id:string;label:string;source:string};
 type Case={id:string;title:string;category:string;description:string;vulnerability:string;original:string;candidates:Candidate[]};
 type Check={name:string;passed:boolean;detail:string};
 type Result={decision:"ACCEPT"|"REJECT"|"REVIEW";security_passed:boolean;functionality_passed:boolean|null;regression_passed:boolean|null;checks:Check[];explanation:string;latency_ms:number;safety_note:string};
-const API="http://localhost:8000";
+const API = import.meta.env.VITE_API_URL || "http://localhost:8000";
 export default function App(){
  const [cases,setCases]=useState<Case[]>([]),[caseId,setCaseId]=useState(""),[candidateId,setCandidateId]=useState("secure"),[mode,setMode]=useState("autopatchverify"),[result,setResult]=useState<Result|null>(null),[loading,setLoading]=useState(false),[error,setError]=useState("");
  useEffect(()=>{fetch(`${API}/api/cases`).then(r=>{if(!r.ok)throw Error();return r.json()}).then((d:Case[])=>{setCases(d);if(d.length)setCaseId(d[0].id)}).catch(()=>setError("Cannot connect to backend. Start FastAPI on port 8000."))},[]);
